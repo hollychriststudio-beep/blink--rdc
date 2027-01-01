@@ -51,14 +51,15 @@ class BlinkHome extends StatefulWidget {
 
 class _BlinkHomeState extends State<BlinkHome> {
   int onglet = 0;
+  String categorie = 'Tout';
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       _accueil(),
-      _simple('Decouvrir', Icons.explore_outlined),
+      _decouvrir(),
       _simple('Publier', Icons.videocam_outlined),
-      _simple('Notifications', Icons.notifications_none),
+      _notifications(),
       _profil(),
     ];
     return Scaffold(
@@ -85,6 +86,147 @@ class _BlinkHomeState extends State<BlinkHome> {
             _icone(Icons.person_outline, 'Profil', 4),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _decouvrir() {
+    final cats = ['Tout', 'Musique', 'Danse', 'Comedie', 'Sport', 'Cuisine'];
+    return SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                  color: Colors.white12,
+                  borderRadius: BorderRadius.circular(14)),
+              child: const TextField(
+                decoration: InputDecoration(
+                  icon: Icon(Icons.search, color: Colors.white54),
+                  hintText: 'Rechercher sur Blink',
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 38,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              children: cats.map((c) {
+                final actif = categorie == c;
+                return GestureDetector(
+                  onTap: () => setState(() => categorie = c),
+                  child: Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: actif ? degrade : null,
+                      color: actif ? null : Colors.white12,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(c,
+                        style: TextStyle(
+                            fontWeight:
+                                actif ? FontWeight.bold : FontWeight.normal)),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3, childAspectRatio: 0.72,
+                  crossAxisSpacing: 2, mainAxisSpacing: 2),
+              itemCount: 12,
+              itemBuilder: (context, i) {
+                final v = videos[i % 3];
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        colors: v.couleurs,
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter),
+                  ),
+                  child: Stack(
+                    children: [
+                      const Center(
+                          child: Icon(Icons.play_arrow,
+                              color: Colors.white54, size: 30)),
+                      Positioned(
+                        left: 6, bottom: 6,
+                        child: Row(
+                          children: [
+                            const Icon(Icons.remove_red_eye, size: 14),
+                            const SizedBox(width: 4),
+                            Text(format(v.clins),
+                                style: const TextStyle(fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _notifications() {
+    final lignes = [
+      ['N', '@naya.lumbu a fait un Clin sur ta video', 'il y a 5 min'],
+      ['K', '@kevin.mbuyi a commence a te suivre', 'il y a 1 h'],
+      ['N', '@naya.lumbu t\'a envoye un cadeau : Rose', 'il y a 2 h'],
+      ['B', 'Blink : bienvenue, tes 100 Clins sont arrives', 'hier'],
+    ];
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Notifications',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: lignes.length,
+              itemBuilder: (context, i) => ListTile(
+                leading: Container(
+                  width: 48, height: 48,
+                  decoration: const BoxDecoration(
+                      shape: BoxShape.circle, gradient: degrade),
+                  child: Center(
+                    child: Text(lignes[i][0],
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                title: Text(lignes[i][1],
+                    style: const TextStyle(fontSize: 15)),
+                subtitle: Text(lignes[i][2],
+                    style: const TextStyle(color: Colors.white54)),
+                trailing: i == 0
+                    ? Container(
+                        width: 10, height: 10,
+                        decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFFEB5757)))
+                    : null,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
