@@ -14,7 +14,7 @@ class BlinkApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Blink',
       theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: Colors.black),
-      home: const Accueil(),
+      home: const BlinkHome(),
     );
   }
 }
@@ -43,42 +43,26 @@ final videos = [
 String format(int n) =>
     n >= 1000 ? '${(n / 1000).toStringAsFixed(1)}K' : '$n';
 
-class Accueil extends StatefulWidget {
-  const Accueil({super.key});
+class BlinkHome extends StatefulWidget {
+  const BlinkHome({super.key});
   @override
-  State<Accueil> createState() => _AccueilState();
+  State<BlinkHome> createState() => _BlinkHomeState();
 }
 
-class _AccueilState extends State<Accueil> {
+class _BlinkHomeState extends State<BlinkHome> {
   int onglet = 0;
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      _accueil(),
+      _simple('Decouvrir', Icons.explore_outlined),
+      _simple('Publier', Icons.videocam_outlined),
+      _simple('Notifications', Icons.notifications_none),
+      _profil(),
+    ];
     return Scaffold(
-      body: Stack(
-        children: [
-          PageView.builder(
-            scrollDirection: Axis.vertical,
-            itemCount: videos.length,
-            itemBuilder: (context, i) => _pageVideo(videos[i]),
-          ),
-          SafeArea(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Text('Abonnements',
-                    style: TextStyle(color: Colors.white70, fontSize: 16)),
-                SizedBox(width: 24),
-                Text('Pour toi',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        ],
-      ),
+      body: pages[onglet],
       bottomNavigationBar: Container(
         color: Colors.black,
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -87,18 +71,203 @@ class _AccueilState extends State<Accueil> {
           children: [
             _icone(Icons.home, 'Accueil', 0),
             _icone(Icons.explore_outlined, 'Decouvrir', 1),
-            Container(
-              width: 52, height: 36,
-              decoration: BoxDecoration(
-                  gradient: degrade,
-                  borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.add, color: Colors.white, size: 28),
+            GestureDetector(
+              onTap: () => setState(() => onglet = 2),
+              child: Container(
+                width: 52, height: 36,
+                decoration: BoxDecoration(
+                    gradient: degrade,
+                    borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Icons.add, color: Colors.white, size: 28),
+              ),
             ),
-            _icone(Icons.notifications_none, 'Notifications', 2),
-            _icone(Icons.person_outline, 'Profil', 3),
+            _icone(Icons.notifications_none, 'Notifications', 3),
+            _icone(Icons.person_outline, 'Profil', 4),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _simple(String titre, IconData icone) {
+    return SafeArea(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icone, size: 64, color: Colors.white24),
+            const SizedBox(height: 16),
+            Text(titre,
+                style: const TextStyle(
+                    fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('Ecran en construction',
+                style: TextStyle(color: Colors.white54)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _profil() {
+    return SafeArea(
+      child: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Text('@hollychrist',
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold)),
+                SizedBox(width: 8),
+                Icon(Icons.remove_red_eye,
+                    color: Color(0xFFF2C94C), size: 22),
+                SizedBox(width: 4),
+                Text('Fondateur',
+                    style: TextStyle(color: Color(0xFFF2C94C))),
+              ],
+            ),
+          ),
+          Center(
+            child: Container(
+              width: 96, height: 96,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: degrade,
+                border: Border.all(color: Colors.white, width: 3),
+              ),
+              child: const Center(
+                child: Text('H',
+                    style: TextStyle(
+                        fontSize: 40, fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text('Exauce Maleme',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 4),
+          const Center(
+            child: Text('Fondateur de Blink, Bunia',
+                style: TextStyle(color: Colors.white70)),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _chiffre('0', 'Abonnements'),
+              _chiffre('0', 'Abonnes'),
+              _chiffre('100', 'Clins'),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                        gradient: degrade,
+                        borderRadius: BorderRadius.circular(12)),
+                    child: const Center(
+                      child: Text('Modifier le profil',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                        color: Colors.white12,
+                        borderRadius: BorderRadius.circular(12)),
+                    child: const Center(child: Text('Partager')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                border: Border.all(color: Color(0xFF9B51E0)),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text('Badge Pionnier',
+                  style: TextStyle(color: Color(0xFFBB6BD9))),
+            ),
+          ),
+          const SizedBox(height: 24),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3, childAspectRatio: 0.75,
+                crossAxisSpacing: 2, mainAxisSpacing: 2),
+            itemCount: 6,
+            itemBuilder: (context, i) => Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [
+                  videos[i % 3].couleurs[0],
+                  videos[i % 3].couleurs[1],
+                ]),
+              ),
+              child: const Center(
+                child: Icon(Icons.play_arrow, color: Colors.white54),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chiffre(String valeur, String label) {
+    return Column(
+      children: [
+        Text(valeur,
+            style: const TextStyle(
+                fontSize: 20, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(color: Colors.white54)),
+      ],
+    );
+  }
+
+  Widget _accueil() {
+    return Stack(
+      children: [
+        PageView.builder(
+          scrollDirection: Axis.vertical,
+          itemCount: videos.length,
+          itemBuilder: (context, i) => _pageVideo(videos[i]),
+        ),
+        SafeArea(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: const [
+              Text('Abonnements',
+                  style: TextStyle(color: Colors.white70, fontSize: 16)),
+              SizedBox(width: 24),
+              Text('Pour toi',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -145,7 +314,8 @@ class _AccueilState extends State<Accueil> {
                         ? Icons.remove_red_eye
                         : Icons.remove_red_eye_outlined,
                     format(v.clins),
-                    couleur: v.aime ? const Color(0xFFEB5757) : Colors.white,
+                    couleur:
+                        v.aime ? const Color(0xFFEB5757) : Colors.white,
                   ),
                 ),
                 const SizedBox(height: 18),
