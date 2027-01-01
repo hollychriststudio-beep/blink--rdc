@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:camera/camera.dart';
 
 void main() => runApp(const BlinkApp());
 
@@ -58,35 +59,49 @@ class _BlinkHomeState extends State<BlinkHome> {
     final pages = [
       _accueil(),
       _decouvrir(),
-      _simple('Publier', Icons.videocam_outlined),
+      CameraBlink(
+        onClose: () => setState(() => onglet = 0),
+        onPublier: (legende) {
+          setState(() {
+            videos.insert(
+                0,
+                Video('@hollychrist', legende, 'Son original - hollychrist',
+                    'H', [Color(0xFF9B51E0), Color(0xFFEB5757)], 0, 0));
+            onglet = 0;
+          });
+        },
+      ),
       _notifications(),
       _profil(),
     ];
     return Scaffold(
       body: pages[onglet],
-      bottomNavigationBar: Container(
-        color: Colors.black,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _icone(Icons.home, 'Accueil', 0),
-            _icone(Icons.explore_outlined, 'Decouvrir', 1),
-            GestureDetector(
-              onTap: () => setState(() => onglet = 2),
-              child: Container(
-                width: 52, height: 36,
-                decoration: BoxDecoration(
-                    gradient: degrade,
-                    borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.add, color: Colors.white, size: 28),
+      bottomNavigationBar: onglet == 2
+          ? null
+          : Container(
+              color: Colors.black,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _icone(Icons.home, 'Accueil', 0),
+                  _icone(Icons.explore_outlined, 'Decouvrir', 1),
+                  GestureDetector(
+                    onTap: () => setState(() => onglet = 2),
+                    child: Container(
+                      width: 52, height: 36,
+                      decoration: BoxDecoration(
+                          gradient: degrade,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: const Icon(Icons.add,
+                          color: Colors.white, size: 28),
+                    ),
+                  ),
+                  _icone(Icons.notifications_none, 'Notifications', 3),
+                  _icone(Icons.person_outline, 'Profil', 4),
+                ],
               ),
             ),
-            _icone(Icons.notifications_none, 'Notifications', 3),
-            _icone(Icons.person_outline, 'Profil', 4),
-          ],
-        ),
-      ),
     );
   }
 
@@ -129,10 +144,7 @@ class _BlinkHomeState extends State<BlinkHome> {
                       color: actif ? null : Colors.white12,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(c,
-                        style: TextStyle(
-                            fontWeight:
-                                actif ? FontWeight.bold : FontWeight.normal)),
+                    child: Text(c),
                   ),
                 );
               }).toList(),
@@ -147,13 +159,10 @@ class _BlinkHomeState extends State<BlinkHome> {
                   crossAxisSpacing: 2, mainAxisSpacing: 2),
               itemCount: 12,
               itemBuilder: (context, i) {
-                final v = videos[i % 3];
+                final v = videos[i % videos.length];
                 return Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        colors: v.couleurs,
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter),
+                    gradient: LinearGradient(colors: v.couleurs),
                   ),
                   child: Stack(
                     children: [
@@ -212,41 +221,13 @@ class _BlinkHomeState extends State<BlinkHome> {
                             fontSize: 20, fontWeight: FontWeight.bold)),
                   ),
                 ),
-                title: Text(lignes[i][1],
-                    style: const TextStyle(fontSize: 15)),
+                title: Text(lignes[i][1]),
                 subtitle: Text(lignes[i][2],
                     style: const TextStyle(color: Colors.white54)),
-                trailing: i == 0
-                    ? Container(
-                        width: 10, height: 10,
-                        decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFFEB5757)))
-                    : null,
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _simple(String titre, IconData icone) {
-    return SafeArea(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icone, size: 64, color: Colors.white24),
-            const SizedBox(height: 16),
-            Text(titre,
-                style: const TextStyle(
-                    fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text('Ecran en construction',
-                style: TextStyle(color: Colors.white54)),
-          ],
-        ),
       ),
     );
   }
@@ -289,14 +270,13 @@ class _BlinkHomeState extends State<BlinkHome> {
           ),
           const SizedBox(height: 12),
           const Center(
-            child: Text('Exauce Maleme',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          ),
+              child: Text('Exauce Maleme',
+                  style:
+                      TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
           const SizedBox(height: 4),
           const Center(
-            child: Text('Fondateur de Blink, Bunia',
-                style: TextStyle(color: Colors.white70)),
-          ),
+              child: Text('Fondateur de Blink, Bunia',
+                  style: TextStyle(color: Colors.white70))),
           const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -307,36 +287,6 @@ class _BlinkHomeState extends State<BlinkHome> {
             ],
           ),
           const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                        gradient: degrade,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: const Center(
-                      child: Text('Modifier le profil',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                        color: Colors.white12,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: const Center(child: Text('Partager')),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
           Center(
             child: Container(
               padding:
@@ -359,14 +309,11 @@ class _BlinkHomeState extends State<BlinkHome> {
             itemCount: 6,
             itemBuilder: (context, i) => Container(
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  videos[i % 3].couleurs[0],
-                  videos[i % 3].couleurs[1],
-                ]),
+                gradient: LinearGradient(
+                    colors: videos[i % videos.length].couleurs),
               ),
               child: const Center(
-                child: Icon(Icons.play_arrow, color: Colors.white54),
-              ),
+                  child: Icon(Icons.play_arrow, color: Colors.white54)),
             ),
           ),
         ],
@@ -425,9 +372,8 @@ class _BlinkHomeState extends State<BlinkHome> {
       child: Stack(
         children: [
           const Center(
-            child: Icon(Icons.play_circle_outline,
-                size: 72, color: Colors.white38),
-          ),
+              child: Icon(Icons.play_circle_outline,
+                  size: 72, color: Colors.white38)),
           Positioned(
             right: 12, bottom: 24,
             child: Column(
@@ -520,6 +466,362 @@ class _BlinkHomeState extends State<BlinkHome> {
                   fontSize: 10)),
         ],
       ),
+    );
+  }
+}
+
+class CameraBlink extends StatefulWidget {
+  final VoidCallback onClose;
+  final void Function(String) onPublier;
+  const CameraBlink(
+      {super.key, required this.onClose, required this.onPublier});
+  @override
+  State<CameraBlink> createState() => _CameraBlinkState();
+}
+
+class _CameraBlinkState extends State<CameraBlink> {
+  CameraController? controleur;
+  List<CameraDescription> cameras = [];
+  int indexCamera = 0;
+  bool enregistre = false;
+  String filtre = 'Glamour';
+
+  final filtres = {
+    'Naturel': Colors.transparent,
+    'Glamour': Color(0xFFFF9EC6),
+    'Rouge': Color(0xFFEB5757),
+    'Cils': Color(0xFF9B51E0),
+    'Paillettes': Color(0xFFF2C94C),
+    'Reine': Color(0xFF2D9CDB),
+    'Chaud': Color(0xFFF2994A),
+    'Froid': Color(0xFF56CCF2),
+    'Noir et blanc': Colors.grey,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _demarrer();
+  }
+
+  Future<void> _demarrer() async {
+    cameras = await availableCameras();
+    if (cameras.isEmpty) return;
+    indexCamera = cameras.indexWhere(
+        (c) => c.lensDirection == CameraLensDirection.front);
+    if (indexCamera < 0) indexCamera = 0;
+    await _ouvrir(indexCamera);
+  }
+
+  Future<void> _ouvrir(int i) async {
+    await controleur?.dispose();
+    controleur = CameraController(cameras[i], ResolutionPreset.high,
+        enableAudio: true);
+    await controleur!.initialize();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    controleur?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _retourner() async {
+    if (cameras.length < 2) return;
+    indexCamera = (indexCamera + 1) % cameras.length;
+    await _ouvrir(indexCamera);
+  }
+
+  Future<void> _enregistrer() async {
+    if (controleur == null || !controleur!.value.isInitialized) return;
+    if (enregistre) {
+      await controleur!.stopVideoRecording();
+      setState(() => enregistre = false);
+    } else {
+      await controleur!.startVideoRecording();
+      setState(() => enregistre = true);
+    }
+  }
+
+  void _suivant() {
+    final texte = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF161616),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+            left: 16, right: 16, top: 16,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Publier sur Blink',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text('Filtre : $filtre',
+                style: const TextStyle(color: Colors.white54)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: texte,
+              decoration: InputDecoration(
+                hintText: 'Ecris une legende... #Bunia #Congo',
+                filled: true,
+                fillColor: Colors.white12,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none),
+              ),
+            ),
+            const SizedBox(height: 14),
+            GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+                widget.onPublier(texte.text.isEmpty
+                    ? 'Ma premiere video Blink'
+                    : texte.text);
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                    gradient: degrade,
+                    borderRadius: BorderRadius.circular(14)),
+                child: const Center(
+                  child: Text('Publier',
+                      style: TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+    Widget _outil(IconData icone, String label, VoidCallback action) {
+    return GestureDetector(
+      onTap: action,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Column(
+          children: [
+            Icon(icone, size: 28),
+            const SizedBox(height: 3),
+            Text(label, style: const TextStyle(fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pret = controleur != null && controleur!.value.isInitialized;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (pret)
+          FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: controleur!.value.previewSize!.height,
+              height: controleur!.value.previewSize!.width,
+              child: CameraPreview(controleur!),
+            ),
+          )
+        else
+          Container(
+            decoration: const BoxDecoration(gradient: degrade),
+            child: const Center(
+                child: Text('Ouverture de la camera...',
+                    style: TextStyle(fontSize: 17))),
+          ),
+        Container(color: filtres[filtre]!.withOpacity(0.16)),
+        if (filtre == 'Glamour' || filtre == 'Paillettes')
+          const Positioned(
+            top: 140, left: 50,
+            child: Icon(Icons.auto_awesome,
+                color: Color(0xFFF2C94C), size: 34),
+          ),
+        if (filtre == 'Glamour' || filtre == 'Paillettes')
+          const Positioned(
+            top: 220, right: 90,
+            child: Icon(Icons.auto_awesome,
+                color: Colors.white, size: 24),
+          ),
+        SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                        onTap: widget.onClose,
+                        child: const Icon(Icons.close, size: 30)),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                          color: Colors.black45,
+                          borderRadius: BorderRadius.circular(20)),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.music_note, size: 16),
+                          SizedBox(width: 6),
+                          Text('Ajouter un son'),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    const SizedBox(width: 30),
+                  ],
+                ),
+              ),
+              if (enregistre)
+                const Text('ENREGISTREMENT',
+                    style: TextStyle(
+                        color: Color(0xFFEB5757),
+                        fontWeight: FontWeight.bold)),
+              const Spacer(),
+              SizedBox(
+                height: 86,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  children: filtres.entries.map((e) {
+                    final actif = filtre == e.key;
+                    return GestureDetector(
+                      onTap: () => setState(() => filtre = e.key),
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 14),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 54, height: 54,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: degrade,
+                                border: Border.all(
+                                    color: actif
+                                        ? Colors.white
+                                        : Colors.transparent,
+                                    width: 3),
+                              ),
+                              child: Icon(
+                                  e.key == 'Reine'
+                                      ? Icons.workspace_premium
+                                      : Icons.face_retouching_natural,
+                                  color: Colors.white),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(e.key,
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: actif
+                                        ? FontWeight.bold
+                                        : FontWeight.normal)),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _outil(Icons.photo_library_outlined, 'Importer', () {}),
+                    GestureDetector(
+                      onTap: _enregistrer,
+                      child: Container(
+                        width: 78, height: 78,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: degrade,
+                          border:
+                              Border.all(color: Colors.white, width: 4),
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: enregistre ? 28 : 58,
+                            height: enregistre ? 28 : 58,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(
+                                  enregistre ? 6 : 40),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _outil(Icons.auto_awesome, 'Effets', () {}),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14)),
+                        child: const Center(
+                          child: Text('Ta Story',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: _suivant,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          decoration: BoxDecoration(
+                              gradient: degrade,
+                              borderRadius: BorderRadius.circular(14)),
+                          child: const Center(
+                            child: Text('Suivant',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          right: 14, top: 110,
+          child: Column(
+            children: [
+              _outil(Icons.cameraswitch_outlined, 'Retourner', _retourner),
+              _outil(Icons.face_retouching_natural, 'Beaute',
+                  () => setState(() => filtre = 'Glamour')),
+              _outil(Icons.filter_vintage_outlined, 'Filtres',
+                  () => setState(() => filtre = 'Chaud')),
+              _outil(Icons.text_fields, 'Texte Aa', () {}),
+              _outil(Icons.emoji_emotions_outlined, 'Stickers', () {}),
+              _outil(Icons.timer_outlined, 'Minuteur', () {}),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
