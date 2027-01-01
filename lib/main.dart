@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:video_player/video_player.dart';
 
 void main() => runApp(const BlinkApp());
 
@@ -23,10 +25,11 @@ class BlinkApp extends StatelessWidget {
 class Video {
   final String pseudo, legende, musique, initiale;
   final List<Color> couleurs;
+  final String? chemin;
   int clins, commentaires;
   bool aime = false;
   Video(this.pseudo, this.legende, this.musique, this.initiale,
-      this.couleurs, this.clins, this.commentaires);
+      this.couleurs, this.clins, this.commentaires, {this.chemin});
 }
 
 final videos = [
@@ -61,12 +64,14 @@ class _BlinkHomeState extends State<BlinkHome> {
       _decouvrir(),
       CameraBlink(
         onClose: () => setState(() => onglet = 0),
-        onPublier: (legende) {
+        onPublier: (legende, chemin) {
           setState(() {
             videos.insert(
                 0,
-                Video('@hollychrist', legende, 'Son original - hollychrist',
-                    'H', [Color(0xFF9B51E0), Color(0xFFEB5757)], 0, 0));
+                Video('@hollychrist', legende,
+                    'Son original - hollychrist', 'H',
+                    [Color(0xFF9B51E0), Color(0xFFEB5757)], 0, 0,
+                    chemin: chemin));
             onglet = 0;
           });
         },
@@ -361,83 +366,86 @@ class _BlinkHomeState extends State<BlinkHome> {
   }
 
   Widget _pageVideo(Video v) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: v.couleurs,
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (v.chemin != null)
+          LectureVideo(chemin: v.chemin!)
+        else
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: v.couleurs,
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            child: const Center(
+                child: Icon(Icons.play_circle_outline,
+                    size: 72, color: Colors.white38)),
+          ),
+        Positioned(
+          right: 12, bottom: 24,
+          child: Column(
+            children: [
+              Container(
+                width: 52, height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: degrade,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Center(
+                  child: Text(v.initiale,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 22),
+              GestureDetector(
+                onTap: () => setState(() {
+                  v.aime = !v.aime;
+                  v.clins += v.aime ? 1 : -1;
+                }),
+                child: _action(
+                  v.aime
+                      ? Icons.remove_red_eye
+                      : Icons.remove_red_eye_outlined,
+                  format(v.clins),
+                  couleur: v.aime ? const Color(0xFFEB5757) : Colors.white,
+                ),
+              ),
+              const SizedBox(height: 18),
+              _action(Icons.chat_bubble_outline, format(v.commentaires)),
+              const SizedBox(height: 18),
+              _action(Icons.card_giftcard, 'Cadeau'),
+              const SizedBox(height: 18),
+              _action(Icons.share_outlined, 'Partager'),
+            ],
+          ),
         ),
-      ),
-      child: Stack(
-        children: [
-          const Center(
-              child: Icon(Icons.play_circle_outline,
-                  size: 72, color: Colors.white38)),
-          Positioned(
-            right: 12, bottom: 24,
-            child: Column(
-              children: [
-                Container(
-                  width: 52, height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: degrade,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  child: Center(
-                    child: Text(v.initiale,
-                        style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                GestureDetector(
-                  onTap: () => setState(() {
-                    v.aime = !v.aime;
-                    v.clins += v.aime ? 1 : -1;
-                  }),
-                  child: _action(
-                    v.aime
-                        ? Icons.remove_red_eye
-                        : Icons.remove_red_eye_outlined,
-                    format(v.clins),
-                    couleur:
-                        v.aime ? const Color(0xFFEB5757) : Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                _action(Icons.chat_bubble_outline, format(v.commentaires)),
-                const SizedBox(height: 18),
-                _action(Icons.card_giftcard, 'Cadeau'),
-                const SizedBox(height: 18),
-                _action(Icons.share_outlined, 'Partager'),
-              ],
-            ),
+        Positioned(
+          left: 14, bottom: 24, right: 90,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(v.pseudo,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              Text(v.legende, style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.music_note, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(v.musique)),
+                ],
+              ),
+            ],
           ),
-          Positioned(
-            left: 14, bottom: 24, right: 90,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(v.pseudo,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                Text(v.legende, style: const TextStyle(fontSize: 15)),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.music_note, size: 16),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text(v.musique)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -470,9 +478,74 @@ class _BlinkHomeState extends State<BlinkHome> {
   }
 }
 
+class LectureVideo extends StatefulWidget {
+  final String chemin;
+  const LectureVideo({super.key, required this.chemin});
+  @override
+  State<LectureVideo> createState() => _LectureVideoState();
+}
+
+class _LectureVideoState extends State<LectureVideo> {
+  late VideoPlayerController controleur;
+  bool pret = false;
+
+  @override
+  void initState() {
+    super.initState();
+    controleur = VideoPlayerController.file(File(widget.chemin));
+    controleur.initialize().then((_) {
+      controleur.setLooping(true);
+      controleur.play();
+      if (mounted) setState(() => pret = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    controleur.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!pret) {
+      return Container(
+        color: Colors.black,
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          controleur.value.isPlaying
+              ? controleur.pause()
+              : controleur.play();
+        });
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: controleur.value.size.width,
+              height: controleur.value.size.height,
+              child: VideoPlayer(controleur),
+            ),
+          ),
+          if (!controleur.value.isPlaying)
+            const Center(
+                child: Icon(Icons.play_arrow,
+                    size: 84, color: Colors.white70)),
+        ],
+      ),
+    );
+  }
+}
+
 class CameraBlink extends StatefulWidget {
   final VoidCallback onClose;
-  final void Function(String) onPublier;
+  final void Function(String, String?) onPublier;
   const CameraBlink(
       {super.key, required this.onClose, required this.onPublier});
   @override
@@ -485,6 +558,7 @@ class _CameraBlinkState extends State<CameraBlink> {
   int indexCamera = 0;
   bool enregistre = false;
   String filtre = 'Glamour';
+  String? dernierChemin;
 
   final filtres = {
     'Naturel': Colors.transparent,
@@ -536,8 +610,11 @@ class _CameraBlinkState extends State<CameraBlink> {
   Future<void> _enregistrer() async {
     if (controleur == null || !controleur!.value.isInitialized) return;
     if (enregistre) {
-      await controleur!.stopVideoRecording();
-      setState(() => enregistre = false);
+      final fichier = await controleur!.stopVideoRecording();
+      setState(() {
+        enregistre = false;
+        dernierChemin = fichier.path;
+      });
     } else {
       await controleur!.startVideoRecording();
       setState(() => enregistre = true);
@@ -560,7 +637,10 @@ class _CameraBlinkState extends State<CameraBlink> {
             const Text('Publier sur Blink',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            Text('Filtre : $filtre',
+            Text(
+                dernierChemin == null
+                    ? 'Attention : aucune video filmee'
+                    : 'Video prete, filtre : $filtre',
                 style: const TextStyle(color: Colors.white54)),
             const SizedBox(height: 14),
             TextField(
@@ -578,9 +658,11 @@ class _CameraBlinkState extends State<CameraBlink> {
             GestureDetector(
               onTap: () {
                 Navigator.pop(context);
-                widget.onPublier(texte.text.isEmpty
-                    ? 'Ma premiere video Blink'
-                    : texte.text);
+                widget.onPublier(
+                    texte.text.isEmpty
+                        ? 'Ma premiere video Blink'
+                        : texte.text,
+                    dernierChemin);
               },
               child: Container(
                 width: double.infinity,
@@ -601,7 +683,7 @@ class _CameraBlinkState extends State<CameraBlink> {
     );
   }
 
-    Widget _outil(IconData icone, String label, VoidCallback action) {
+  Widget _outil(IconData icone, String label, VoidCallback action) {
     return GestureDetector(
       onTap: action,
       child: Padding(
@@ -640,18 +722,6 @@ class _CameraBlinkState extends State<CameraBlink> {
                     style: TextStyle(fontSize: 17))),
           ),
         Container(color: filtres[filtre]!.withOpacity(0.16)),
-        if (filtre == 'Glamour' || filtre == 'Paillettes')
-          const Positioned(
-            top: 140, left: 50,
-            child: Icon(Icons.auto_awesome,
-                color: Color(0xFFF2C94C), size: 34),
-          ),
-        if (filtre == 'Glamour' || filtre == 'Paillettes')
-          const Positioned(
-            top: 220, right: 90,
-            child: Icon(Icons.auto_awesome,
-                color: Colors.white, size: 24),
-          ),
         SafeArea(
           child: Column(
             children: [
